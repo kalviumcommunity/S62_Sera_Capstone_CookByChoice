@@ -1,3 +1,4 @@
+require("dns").setServers(["8.8.8.8", "1.1.1.1"]);
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -45,7 +46,9 @@ passport.use(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "https://s62-sera-capstone-cookbychoice.onrender.com/auth/google/callback",
+      callbackURL:
+        process.env.GOOGLE_CALLBACK_URL ||
+        "https://s62-sera-capstone-cookbychoice.onrender.com/auth/google/callback",
     },
     (accessToken, refreshToken, profile, done) => {
       return done(null, { profile, accessToken });
@@ -59,7 +62,7 @@ passport.deserializeUser((user, done) => done(null, user));
 mongoose
   .connect(process.env.DB_URI)
   .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log("Error connecting"));
+  .catch((err) => { console.log("Error connecting", err.message); })
 
 app.get("/", (req, res) => {
   res.send("<a href='/auth/google'>Login with Google</a>");
@@ -96,10 +99,10 @@ app.get(
         { expiresIn: "1h" } // Token expires in 1 hour
       );
       res.cookie("token",token,{httpOnly:true})
-      res.redirect(`https://cookbychoice-web.netlify.app/recipes?token=${token}`);
+      res.redirect(`${process.env.CLIENT_URL || "https://cookbychoice-web.netlify.app"}/recipes?token=${token}`);
     } catch (error) {
       console.error("Login failed:", error);
-      res.redirect("https://cookbychoice-web.netlify.app/recipes?error=login_failed");
+      res.redirect(`${process.env.CLIENT_URL || "https://cookbychoice-web.netlify.app"}/recipes?error=login_failed`);
     }
   }
 );
