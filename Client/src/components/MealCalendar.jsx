@@ -6,8 +6,6 @@ import dayjs from "dayjs";
 const MealCalendar = () => {
   const [currentWeek, setCurrentWeek] = useState(dayjs());
   const [meals, setMeals] = useState({});
-  const [showModal, setShowModal] = useState(false);
-  const [newMeal, setNewMeal] = useState({ name: "", details: "", date: "" });
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
